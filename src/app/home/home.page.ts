@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import {
   IonButton,
   IonButtons,
@@ -48,6 +49,7 @@ const TOAST_COLOR: Readonly<Record<PackageStatus, string>> = {
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   imports: [
+    FormsModule,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -79,7 +81,7 @@ export class HomePage {
     })),
   ];
 
-  /** Estado local de la vista. */
+  /** Estado local de la vista, enlazado en ambos sentidos con [(ngModel)] desde la plantilla. */
   readonly searchTerm = signal('');
   readonly priorityFilter = signal<PriorityFilter>('ALL');
 
@@ -87,7 +89,7 @@ export class HomePage {
 
   /** Lista derivada: se recalcula sola cuando cambia cualquiera de sus Signals. */
   readonly filteredPackages = computed<readonly WarehousePackage[]>(() => {
-    const term = this.searchTerm().trim().toUpperCase();
+    const term = (this.searchTerm() ?? '').trim().toUpperCase();
     const priority = this.priorityFilter();
     return this.packageService
       .packages()
@@ -96,19 +98,11 @@ export class HomePage {
   });
 
   readonly hasActiveFilters = computed(
-    () => this.searchTerm().trim() !== '' || this.priorityFilter() !== 'ALL',
+    () => (this.searchTerm() ?? '').trim() !== '' || this.priorityFilter() !== 'ALL',
   );
 
   constructor() {
     addIcons({ arrowUndoOutline, cubeOutline, refreshOutline });
-  }
-
-  onSearch(value: string | null | undefined): void {
-    this.searchTerm.set(value ?? '');
-  }
-
-  onPriorityChange(value: PriorityFilter): void {
-    this.priorityFilter.set(value);
   }
 
   /** Solo limpia filtros: nunca toca el estado de los paquetes. */

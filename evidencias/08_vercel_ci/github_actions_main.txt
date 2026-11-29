@@ -1,0 +1,23 @@
+JOB Lint, tests y build success 33s
+    ✓ Set up job
+    ✓ Run actions/checkout@v4
+    ✓ Run actions/setup-node@v4
+    ✓ Instalar dependencias
+    ✓ Lint (ESLint + reglas de accesibilidad de plantillas)
+    ✓ Tests unitarios (Vitest)
+    ✓ Build de producción
+    ✓ Run actions/upload-artifact@v4
+    ✓ Post Run actions/setup-node@v4
+    ✓ Post Run actions/checkout@v4
+    ✓ Complete job
+JOB Docker + despliegue en AWS emulado success 77s
+    ✓ Set up job
+    ✓ Run actions/checkout@v4
+    ✓ Construir y arrancar app (nginx) y LocalStack
+    ✓ Smoke test del contenedor nginx
+    ✓ Desplegar en S3 (LocalStack)
+    ✓ Verificar el sitio web estático en S3
+    skipped Logs si algo falla
+    ✓ Parar servicios
+    ✓ Post Run actions/checkout@v4
+    ✓ Complete job

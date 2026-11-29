@@ -24,10 +24,10 @@ describe('HomePage', () => {
   });
 
   it('filtra por prioridad y por código de seguimiento', () => {
-    component.onPriorityChange('CRITICAL');
+    component.priorityFilter.set('CRITICAL');
     expect(component.filteredPackages().every((p) => p.priority === 'CRITICAL')).toBe(true);
 
-    component.onSearch('ltk-a7k2');
+    component.searchTerm.set('ltk-a7k2');
     expect(component.filteredPackages().map((p) => p.trackingCode)).toEqual(['LTK-A7K2-ES']);
 
     component.clearFilters();

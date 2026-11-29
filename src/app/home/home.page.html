@@ -7,8 +7,7 @@
         label="Prioridad"
         labelPlacement="stacked"
         interface="popover"
-        [value]="priorityFilter()"
-        (ionChange)="onPriorityChange($event.detail.value)"
+        [(ngModel)]="priorityFilter"
       >
         @for (option of priorityOptions; track option.value) {
           <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
@@ -24,8 +23,7 @@
       aria-label="Buscar paquetes por código de seguimiento"
       [debounce]="250"
       placeholder="Buscar por código LTK-XXXX-ES"
-      [value]="searchTerm()"
-      (ionInput)="onSearch($event.detail.value)"
+      [(ngModel)]="searchTerm"
     ></ion-searchbar>
   </ion-toolbar>
 </ion-header>
