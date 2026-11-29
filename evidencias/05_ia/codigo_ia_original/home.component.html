@@ -1,0 +1,35 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Paquetes de Almacén</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-searchbar
+    placeholder="Buscar por código de seguimiento..."
+    (ionInput)="onSearchChange($event)"
+    debounce="300"
+  ></ion-searchbar>
+
+  <ion-loading
+    [isOpen]="isLoading"
+    message="Buscando paquetes..."
+  ></ion-loading>
+
+  <ion-list *ngIf="filteredPackages.length > 0">
+    <ion-item *ngFor="let pkg of filteredPackages">
+      <ion-label>
+        <h2>{{ pkg.trackingCode }}</h2>
+        <p>Destino: {{ pkg.destinationHub }}</p>
+        <p>Peso: {{ pkg.weightKg }} kg | Prioridad: {{ pkg.priority }}</p>
+      </ion-label>
+      <ion-badge slot="end" [color]="getBadgeColor(pkg.status)">
+        {{ pkg.status }}
+      </ion-badge>
+    </ion-item>
+  </ion-list>
+
+  <ion-text *ngIf="filteredPackages.length === 0 && !isLoading" class="ion-padding ion-text-center">
+    <p>No se encontraron paquetes</p>
+  </ion-text>
+</ion-content>

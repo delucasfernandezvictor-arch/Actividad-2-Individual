@@ -1,0 +1,13 @@
+> usuario escribe "L"
+término usado: "" -> 3 resultados | suscripciones extra vivas: 1
+> usuario escribe "LT"
+término usado: "" -> 3 resultados | suscripciones extra vivas: 2
+> usuario escribe "LTK-A"
+término usado: "" -> 3 resultados | suscripciones extra vivas: 3
+> usuario escribe "LTK-A7"
+término usado: "" -> 3 resultados | suscripciones extra vivas: 4
+> usuario escribe "LTK-A7K2"
+término usado: "" -> 3 resultados | suscripciones extra vivas: 5
+
+Observadores activos sobre searchSubject: 6 (esperado: 1)
+Tras destroy$: 0

@@ -1,0 +1,79 @@
+# CI/CD de LogiTrack Express
+#  1. calidad      -> lint + tests unitarios + build de producción (en cada push y PR)
+#  2. docker-aws   -> construye la imagen, la arranca y despliega la build en S3 emulado (LocalStack)
+#  3. Vercel       -> CD de producción mediante la integración Git de Vercel (push a main)
+name: CI/CD
+
+on:
+  push:
+    branches: [desarrollo, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Lint, tests y build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint (ESLint + reglas de accesibilidad de plantillas)
+        run: npm run lint
+
+      - name: Tests unitarios (Vitest)
+        run: npm run test:ci
+
+      - name: Build de producción
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: www
+          path: www
+          retention-days: 7
+
+  docker-aws:
+    name: Docker + despliegue en AWS emulado
+    needs: calidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir y arrancar app (nginx) y LocalStack
+        run: docker compose up -d --build --wait
+
+      - name: Smoke test del contenedor nginx
+        run: |
+          curl -fsS http://localhost:8080/ | grep -q "<app-root>"
+          curl -fsS http://localhost:8080/home | grep -q "<app-root>"
+          curl -fsI http://localhost:8080/ | grep -i "x-content-type-options: nosniff"
+
+      - name: Desplegar en S3 (LocalStack)
+        run: docker compose run --build --rm deploy-s3
+
+      - name: Verificar el sitio web estático en S3
+        run: |
+          curl -fsS -H "Host: logitrack-express.s3-website.localhost.localstack.cloud" http://localhost:4566/ | grep -q "<app-root>"
+          # Rutas internas de la SPA: S3 responde con el documento de error (index.html, HTTP 404)
+          curl -sS -H "Host: logitrack-express.s3-website.localhost.localstack.cloud" http://localhost:4566/home | grep -q "<app-root>"
+
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs
+
+      - name: Parar servicios
+        if: always()
+        run: docker compose down -v

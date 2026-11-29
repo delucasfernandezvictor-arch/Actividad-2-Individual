@@ -1,0 +1,44 @@
+.priority-select {
+  min-width: 120px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px 4px;
+
+  &__item {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    background: var(--ion-color-step-100, #222428);
+  }
+
+  &__item--transit strong { color: #7cacff; }
+  &__item--ok strong { color: #5ee08f; }
+  &__item--ko strong { color: #ff8a96; }
+}
+
+.results-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 16px;
+  font-size: 0.9rem;
+}
+
+ion-item {
+  --padding-start: 8px;
+  --inner-padding-end: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: #c4c7cc;
+
+  ion-icon {
+    font-size: 64px;
+  }
+}

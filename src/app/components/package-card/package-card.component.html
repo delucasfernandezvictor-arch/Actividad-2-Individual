@@ -1,0 +1,67 @@
+<article
+  class="package-card"
+  [class]="statusClass()"
+  [attr.aria-label]="'Paquete ' + pkg().trackingCode + ', ' + statusLabel()"
+>
+  <header class="package-card__header">
+    <h2 class="package-card__code">{{ pkg().trackingCode }}</h2>
+    <ion-badge class="badge" [class]="priorityClass()">
+      <span class="visually-hidden">Prioridad </span>{{ priorityLabel() }}
+    </ion-badge>
+  </header>
+
+  <dl class="package-card__data">
+    <div>
+      <dt>Destino</dt>
+      <dd>{{ pkg().destinationHub }}</dd>
+    </div>
+    <div>
+      <dt>Peso</dt>
+      <dd>{{ pkg().weightKg | number: '1.1-1' }} kg</dd>
+    </div>
+    <div>
+      <dt>Entrada</dt>
+      <dd>{{ pkg().timestamp | date: 'HH:mm' }}</dd>
+    </div>
+  </dl>
+
+  <footer class="package-card__footer">
+    <ion-badge class="badge badge-status" [class]="statusClass()">
+      <span class="visually-hidden">Estado </span>{{ statusLabel() }}
+    </ion-badge>
+
+    <div class="package-card__actions">
+      @if (!isInTransit()) {
+        <ion-button
+          class="action"
+          fill="outline"
+          color="medium"
+          [attr.aria-label]="'Devolver ' + pkg().trackingCode + ' a en tránsito'"
+          (click)="markInTransit()"
+        >
+          <ion-icon slot="icon-only" name="arrow-undo-outline" aria-hidden="true"></ion-icon>
+        </ion-button>
+      }
+      <ion-button
+        class="action"
+        fill="solid"
+        color="success"
+        [disabled]="isInspected()"
+        [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como inspeccionado'"
+        (click)="markInspected()"
+      >
+        <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+      <ion-button
+        class="action"
+        fill="solid"
+        color="danger"
+        [disabled]="isRejected()"
+        [attr.aria-label]="'Marcar ' + pkg().trackingCode + ' como rechazado'"
+        (click)="markRejected()"
+      >
+        <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </div>
+  </footer>
+</article>

@@ -1,0 +1,20 @@
+$ npx tsc -p src/app/ia-original/tsconfig.json   (strict: true del proyecto)
+src/app/ia-original/home.ia.ts(48,38): error TS2551: Property 'getPackages' does not exist on type 'PackageService'. Did you mean 'packages'?
+src/app/ia-original/home.ia.ts(66,25): error TS2551: Property 'getPackages' does not exist on type 'PackageService'. Did you mean 'packages'?
+src/app/ia-original/home.ia.ts(69,16): error TS7006: Parameter 'packages' implicitly has an 'any' type.
+src/app/ia-original/home.ia.ts(73,17): error TS7006: Parameter 'err' implicitly has an 'any' type.
+
+$ npx eslint src/app/ia-original/home.ia.ts src/app/ia-original/home.component.html
+
+src\app\ia-original\home.component.html
+  19:14  error  Use built-in control flow instead of directive ngIf     @angular-eslint/template/prefer-control-flow
+  20:31  error  Use built-in control flow instead of directive ngForOf  @angular-eslint/template/prefer-control-flow
+  32:14  error  Use built-in control flow instead of directive ngIf     @angular-eslint/template/prefer-control-flow
+
+src\app\ia-original\home.ia.ts
+  29:15  error  Prefer using the inject() function over constructor parameter injection. Use Angular's migration schematic to automatically refactor: ng generate @angular/core:inject  @angular-eslint/prefer-inject
+  46:20  error  'searchTerm' is defined but never used                                                                                                                                  @typescript-eslint/no-unused-vars
+  77:25  error  Unexpected any. Specify a different type                                                                                                                                @typescript-eslint/no-explicit-any
+
+✖ 6 problems (6 errors, 0 warnings)
+

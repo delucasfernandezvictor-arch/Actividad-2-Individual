@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>LogiTrack Express</ion-title>
+    <ion-buttons slot="end">
+      <ion-select
+        class="priority-select"
+        label="Prioridad"
+        labelPlacement="stacked"
+        interface="popover"
+        [value]="priorityFilter()"
+        (ionChange)="onPriorityChange($event.detail.value)"
+      >
+        @for (option of priorityOptions; track option.value) {
+          <ion-select-option [value]="option.value">{{ option.label }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-button class="toolbar-action" aria-label="Restaurar datos de demostración" (click)="resetDemo()">
+        <ion-icon slot="icon-only" name="refresh-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      aria-label="Buscar paquetes por código de seguimiento"
+      [debounce]="250"
+      placeholder="Buscar por código LTK-XXXX-ES"
+      [value]="searchTerm()"
+      (ionInput)="onSearch($event.detail.value)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <h1 class="visually-hidden">Recepción e inspección de paquetes</h1>
+  <section class="summary" aria-label="Resumen de estados">
+    <span class="summary__item">Total <strong>{{ summary().total }}</strong></span>
+    <span class="summary__item summary__item--transit">En tránsito <strong>{{ summary().inTransit }}</strong></span>
+    <span class="summary__item summary__item--ok">Inspeccionados <strong>{{ summary().inspected }}</strong></span>
+    <span class="summary__item summary__item--ko">Rechazados <strong>{{ summary().rejected }}</strong></span>
+  </section>
+
+  @if (hasActiveFilters()) {
+    <p class="results-info" role="status">
+      {{ filteredPackages().length }} resultado(s)
+      <ion-button fill="clear" size="small" (click)="clearFilters()">Limpiar filtros</ion-button>
+    </p>
+  }
+
+  <ion-list>
+    @for (pkg of filteredPackages(); track pkg.id) {
+      <ion-item-sliding #sliding>
+        <ion-item lines="full">
+          <app-package-card
+            [pkg]="pkg"
+            (statusChange)="onStatusChange($event, sliding)"
+          ></app-package-card>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option
+            color="medium"
+            [disabled]="pkg.status === 'IN_TRANSIT'"
+            (click)="onStatusChange({ id: pkg.id, newStatus: 'IN_TRANSIT' }, sliding)"
+          >
+            <ion-icon slot="top" name="arrow-undo-outline" aria-hidden="true"></ion-icon>
+            Devolver
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <div class="empty-state">
+        <ion-icon name="cube-outline" aria-hidden="true"></ion-icon>
+        <p>No hay paquetes que coincidan con la búsqueda.</p>
+      </div>
+    }
+  </ion-list>
+</ion-content>

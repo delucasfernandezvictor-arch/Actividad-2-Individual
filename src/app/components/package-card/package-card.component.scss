@@ -1,0 +1,91 @@
+// Paleta verificada WCAG 2.1 AA (1.4.3): texto blanco sobre fondo >= 4.5:1
+$critical: #b3261e; // 6.54:1
+$standard: #1d4ed8; // 6.70:1
+$low: #4b5563;      // 7.56:1
+$inspected: #166534; // 7.13:1
+$rejected: #b3261e;  // 6.54:1
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.package-card {
+  border-left: 6px solid var(--lt-status-color, #9ca3af);
+  padding: 12px 4px 12px 14px;
+
+  // El borde (componente no textual, 1.4.11) usa tonos claros >= 3:1 sobre el fondo oscuro
+  &.status-in_transit { --lt-status-color: #7cacff; }
+  &.status-inspected { --lt-status-color: #5ee08f; }
+  &.status-rejected { --lt-status-color: #ff8a96; }
+}
+
+.package-card__header,
+.package-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.package-card__code {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.package-card__data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 0;
+
+  dt {
+    font-size: 0.8rem;
+    color: #c4c7cc; // 9.83:1 sobre #1e1e1e (antes #7a7a7a, 3.88:1)
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.badge {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  --color: #ffffff;
+}
+
+.priority-critical { --background: #{$critical}; }
+.priority-standard { --background: #{$standard}; }
+.priority-low { --background: #{$low}; }
+
+.badge-status.status-in_transit { --background: #{$standard}; }
+.badge-status.status-inspected { --background: #{$inspected}; }
+.badge-status.status-rejected { --background: #{$rejected}; }
+
+.package-card__actions {
+  display: flex;
+  gap: 8px;
+}
+
+// Ergonomía: objetivos táctiles de 48 px (uso con guantes en almacén)
+.action {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,227 @@
+diff --git a/evidencias/05_ia/codigo_ia_original/home.ia.ts b/src/app/home/home.page.ts
+index ad375be..6e93f72 100644
+--- a/evidencias/05_ia/codigo_ia_original/home.ia.ts
++++ b/src/app/home/home.page.ts
+@@ -1,105 +1,139 @@
+-import { Component, OnInit, OnDestroy } from '@angular/core';
+-import { Subject } from 'rxjs';
+-import { debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/operators';
++import { Component, computed, inject, signal } from '@angular/core';
++import {
++  IonButton,
++  IonButtons,
++  IonContent,
++  IonHeader,
++  IonIcon,
++  IonItem,
++  IonItemOption,
++  IonItemOptions,
++  IonItemSliding,
++  IonList,
++  IonSearchbar,
++  IonSelect,
++  IonSelectOption,
++  IonTitle,
++  IonToolbar,
++  ToastController,
++} from '@ionic/angular';
++import { addIcons } from 'ionicons';
++import { arrowUndoOutline, cubeOutline, refreshOutline } from 'ionicons/icons';
++
++import { PackageCardComponent } from '../components/package-card/package-card.component';
++import {
++  PRIORITY_LABELS,
++  PackagePriority,
++  PackageStatus,
++  PackageStatusChange,
++  PriorityFilter,
++  STATUS_LABELS,
++  WarehousePackage,
++} from '../models/package.model';
+ import { PackageService } from '../services/package.service';
+ 
+-export interface WarehousePackage {
+-  id: string;
+-  trackingCode: string;
+-  destinationHub: string;
+-  weightKg: number;
+-  priority: 'low' | 'medium' | 'high';
+-  status: 'pending' | 'in_transit' | 'delivered';
+-  timestamp: Date;
+-}
++const TOAST_COLOR: Readonly<Record<PackageStatus, string>> = {
++  IN_TRANSIT: 'primary',
++  INSPECTED: 'success',
++  REJECTED: 'danger',
++};
+ 
++/**
++ * Página contenedora (smart component / ViewModel de la vista).
++ * Orquesta el estado: lee del servicio, aplica filtros y traduce los eventos
++ * del componente hijo en operaciones del servicio.
++ */
+ @Component({
+   selector: 'app-home',
+-  templateUrl: './home.component.html',
+-  styleUrls: ['./home.component.scss'],
++  templateUrl: 'home.page.html',
++  styleUrls: ['home.page.scss'],
++  imports: [
++    IonHeader,
++    IonToolbar,
++    IonTitle,
++    IonButtons,
++    IonButton,
++    IonIcon,
++    IonSelect,
++    IonSelectOption,
++    IonSearchbar,
++    IonContent,
++    IonList,
++    IonItemSliding,
++    IonItem,
++    IonItemOptions,
++    IonItemOption,
++    PackageCardComponent,
++  ],
+ })
+-export class HomePage implements OnInit, OnDestroy {
+-  packages: WarehousePackage[] = [];
+-  filteredPackages: WarehousePackage[] = [];
+-  isLoading = false;
+-  
+-  private searchSubject = new Subject<string>();
+-  private destroy$ = new Subject<void>();
++export class HomePage {
++  private readonly packageService = inject(PackageService);
++  private readonly toastCtrl = inject(ToastController);
+ 
+-  constructor(private packageService: PackageService) {}
++  /** Opciones del selector de prioridad (iteradas con @for en la plantilla). */
++  readonly priorityOptions: readonly { value: PriorityFilter; label: string }[] = [
++    { value: 'ALL', label: 'Todas' },
++    ...(Object.keys(PRIORITY_LABELS) as PackagePriority[]).map((p) => ({
++      value: p,
++      label: PRIORITY_LABELS[p],
++    })),
++  ];
+ 
+-  ngOnInit(): void {
+-    this.loadAllPackages();
+-    this.setupSearch();
+-  }
++  /** Estado local de la vista. */
++  readonly searchTerm = signal('');
++  readonly priorityFilter = signal<PriorityFilter>('ALL');
+ 
+-  ngOnDestroy(): void {
+-    this.destroy$.next();
+-    this.destroy$.complete();
+-  }
++  readonly summary = this.packageService.summary;
++
++  /** Lista derivada: se recalcula sola cuando cambia cualquiera de sus Signals. */
++  readonly filteredPackages = computed<readonly WarehousePackage[]>(() => {
++    const term = this.searchTerm().trim().toUpperCase();
++    const priority = this.priorityFilter();
++    return this.packageService
++      .packages()
++      .filter((p) => priority === 'ALL' || p.priority === priority)
++      .filter((p) => term === '' || p.trackingCode.includes(term));
++  });
++
++  readonly hasActiveFilters = computed(
++    () => this.searchTerm().trim() !== '' || this.priorityFilter() !== 'ALL',
++  );
+ 
+-  private setupSearch(): void {
+-    this.searchSubject
+-      .pipe(
+-        debounceTime(300),
+-        distinctUntilChanged(),
+-        switchMap((searchTerm) => {
+-          this.isLoading = true;
+-          return this.packageService.getPackages();
+-        }),
+-        takeUntil(this.destroy$)
+-      )
+-      .subscribe({
+-        next: (packages) => {
+-          const searchTerm = this.getLastSearchTerm();
+-          this.filteredPackages = this.filterByTrackingCode(packages, searchTerm);
+-          this.isLoading = false;
+-        },
+-        error: (err) => {
+-          console.error('Error loading packages:', err);
+-          this.isLoading = false;
+-        }
+-      });
++  constructor() {
++    addIcons({ arrowUndoOutline, cubeOutline, refreshOutline });
+   }
+ 
+-  private loadAllPackages(): void {
+-    this.packageService.getPackages()
+-      .pipe(takeUntil(this.destroy$))
+-      .subscribe({
+-        next: (packages) => {
+-          this.packages = packages;
+-          this.filteredPackages = packages;
+-        },
+-        error: (err) => console.error('Error loading packages:', err)
+-      });
++  onSearch(value: string | null | undefined): void {
++    this.searchTerm.set(value ?? '');
+   }
+ 
+-  onSearchChange(event: any): void {
+-    const searchTerm = event.detail.value || '';
+-    this.searchSubject.next(searchTerm);
++  onPriorityChange(value: PriorityFilter): void {
++    this.priorityFilter.set(value);
+   }
+ 
+-  private getLastSearchTerm(): string {
+-    let lastTerm = '';
+-    this.searchSubject.pipe(takeUntil(this.destroy$)).subscribe(
+-      term => lastTerm = term
+-    );
+-    return lastTerm;
++  /** Solo limpia filtros: nunca toca el estado de los paquetes. */
++  clearFilters(): void {
++    this.searchTerm.set('');
++    this.priorityFilter.set('ALL');
+   }
+ 
+-  private filterByTrackingCode(packages: WarehousePackage[], searchTerm: string): WarehousePackage[] {
+-    if (!searchTerm) return packages;
+-    return packages.filter(pkg =>
+-      pkg.trackingCode.toLowerCase().includes(searchTerm.toLowerCase())
+-    );
++  /** Respuesta al @Output del componente hijo (y a la opción deslizante). */
++  async onStatusChange(change: PackageStatusChange, sliding?: IonItemSliding): Promise<void> {
++    await sliding?.close();
++    const pkg = this.packageService.packages().find((p) => p.id === change.id);
++    if (!pkg || !this.packageService.updateStatus(change.id, change.newStatus)) {
++      return;
++    }
++    const toast = await this.toastCtrl.create({
++      message: `${pkg.trackingCode}: ${STATUS_LABELS[change.newStatus]}`,
++      duration: 1800,
++      position: 'bottom',
++      color: TOAST_COLOR[change.newStatus],
++    });
++    await toast.present();
+   }
+ 
+-  getBadgeColor(status: string): string {
+-    const colorMap: { [key: string]: string } = {
+-      'pending': 'warning',
+-      'in_transit': 'primary',
+-      'delivered': 'success'
+-    };
+-    return colorMap[status] || 'medium';
++  resetDemo(): void {
++    this.packageService.reset();
+   }
+ }
