@@ -1,0 +1,65 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.package-card {
+  border-left: 6px solid var(--lt-status-color, var(--ion-color-medium));
+  padding: 12px 4px 12px 14px;
+
+  &.status-in_transit { --lt-status-color: #3880ff; }
+  &.status-inspected { --lt-status-color: #2dd36f; }
+  &.status-rejected { --lt-status-color: #eb445a; }
+}
+
+.package-card__header,
+.package-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.package-card__code {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.package-card__data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 0;
+
+  dt {
+    font-size: 0.75rem;
+    color: #7a7a7a;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.badge {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  --color: #ffffff;
+}
+
+.priority-critical { --background: #ff6b6b; }
+.priority-standard { --background: #3880ff; }
+.priority-low { --background: #92949c; }
+
+.badge-status.status-in_transit { --background: #3880ff; }
+.badge-status.status-inspected { --background: #2dd36f; }
+.badge-status.status-rejected { --background: #eb445a; }
+
+.package-card__actions {
+  display: flex;
+  gap: 4px;
+}

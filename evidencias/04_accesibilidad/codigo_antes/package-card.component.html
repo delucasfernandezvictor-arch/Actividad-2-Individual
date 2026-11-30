@@ -1,0 +1,44 @@
+<article class="package-card" [class]="statusClass()">
+  <header class="package-card__header">
+    <h2 class="package-card__code">{{ pkg().trackingCode }}</h2>
+    <ion-badge class="badge" [class]="priorityClass()">{{ priorityLabel() }}</ion-badge>
+  </header>
+
+  <dl class="package-card__data">
+    <div>
+      <dt>Destino</dt>
+      <dd>{{ pkg().destinationHub }}</dd>
+    </div>
+    <div>
+      <dt>Peso</dt>
+      <dd>{{ pkg().weightKg | number: '1.1-1' }} kg</dd>
+    </div>
+    <div>
+      <dt>Entrada</dt>
+      <dd>{{ pkg().timestamp | date: 'HH:mm' }}</dd>
+    </div>
+  </dl>
+
+  <footer class="package-card__footer">
+    <ion-badge class="badge badge-status" [class]="statusClass()">{{ statusLabel() }}</ion-badge>
+
+    <div class="package-card__actions">
+      <ion-button
+        fill="solid"
+        color="success"
+        [disabled]="isInspected()"
+        (click)="markInspected()"
+      >
+        <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
+      </ion-button>
+      <ion-button
+        fill="solid"
+        color="danger"
+        [disabled]="isRejected()"
+        (click)="markRejected()"
+      >
+        <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </footer>
+</article>
